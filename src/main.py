@@ -21,6 +21,11 @@ from pathlib import Path
 from tkinter import *
 import tkinter.ttk as ttk
 import tkinter.filedialog as tkfd
+
+# Initialize Tk before PsychoPy initializes other macOS GUI libraries.
+root = Tk()
+root.withdraw()
+
 from psychopy import core, visual, data, event, monitors
 from psychopy.tools.filetools import fromFile, toFile
 import serial
@@ -174,13 +179,18 @@ class Bassoon:
         # create mainframe and menu
         self.frame = Frame(master)
         self.frame.pack(fill="both", expand=True)
-        self.menubar = Menu(root)
-        self.menubar.add_command(label="Load Experiment", command=self.loadExperiment)
-        self.optionsMenu = Menu(self.menubar, tearoff=0)
-        self.menubar.add_command(label="Options", command=self.editExperiment)
-        self.menubar.add_command(label ="Quick Actions", command=self.quickActionsWin)
-        self.menubar.add_command(label="Quit", command=self.onClosing)
-        master.config(menu=self.menubar)
+        self.toolbar = ttk.Frame(self.frame)
+        self.toolbar.pack(side=TOP, fill=X)
+
+        for label, command in (
+            ("Load Experiment", self.loadExperiment),
+            ("Options", self.editExperiment),
+            ("Quick Actions", self.quickActionsWin),
+            ("Quit", self.onClosing),
+        ):
+            ttk.Button(self.toolbar, text=label, command=command).pack(
+                side=LEFT, padx=2, pady=2
+            )
 
         # Create a label that will provide the name of the database that is open
         self.namelabel_text = StringVar()
@@ -1996,16 +2006,29 @@ def secondsToMinutesAndSeconds(seconds):
 
 
 ##############################################################################
-root = Tk()  # full function = tk.Tk()
-root.geometry('400x600')
-#root.iconbitmap(r'images\bassoonIcon.ico')
+root.geometry('400x600+100+100')
 app = Bassoon(root)
+
+root.update_idletasks()
+min_width = root.winfo_reqwidth()
+root.minsize(min_width, 600)
+root.geometry(f"{max(400, min_width)}x600+100+100")
+
+def show_bassoon():
+    root.update_idletasks()
+    root.deiconify()
+    root.lift()
+    print(
+        "Bassoon window:",
+        "state =", root.state(),
+        "mapped =", root.winfo_ismapped(),
+        "geometry =", root.winfo_geometry(),
+        flush=True,
+    )
+
+root.after(200, show_bassoon)
+print("Starting Tk event loop", flush=True)
 root.mainloop()
-try:
-    root.destroy()
-except:
-    pass #normally root.destroy is not needed because it's handled in app.onClosing()
-    
 
 # Example of how to load experiments without opening the GUI:
 # e = experiment() #load an experiment object
