@@ -17,3 +17,6 @@ src/experiments/__pycache__/experiment.cpython-36.pyc
 src/images/stimulusImages/cd23A
 !src/images/stimulusImages/imageData.json
 src/protocols/__pycache__/FlashGrid.cpython-38.pyc.2781252890672
+
+# macOS
+.DS_Store
